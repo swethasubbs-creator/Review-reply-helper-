@@ -87,3 +87,43 @@ test('AI answers get the real name, sign-off and contact put back', () => {
   const t = R.fromAI('"Hi [NAME], sorry. Reach us at [CONTACT].\n\n\n[SIGNOFF]"', { ...ctx, reviewer: 'Sam Roy' });
   assert.equal(t, 'Hi Sam, sorry. Reach us at hello@cornercafe.example.\n\nAna, Corner Cafe');
 });
+
+// ------------------------------------------------------------ salon owner
+const salon = { business: 'Glow Hair Studio', contact: 'hello@glow.example' };
+
+test('salon: a 1-star review about a wait and a bad colour is answered on both', () => {
+  const d = R.draft({ ...salon, reviewer: 'Jessica M.', rating: 1,
+    review: 'Waited 40 minutes past my appointment and then the stylist rushed my color. It came out brassy orange, not the ash blonde I asked for. Never again.' });
+  const warm = d.replies[0].text;
+  assert.match(warm, /^Hi Jessica,/);
+  assert.match(warm, /up to our standard/, 'the colour is answered first');
+  assert.match(warm, /wait/);
+  assert.doesNotMatch(warm, /booking/, 'the booking is not the main complaint');
+});
+
+test('salon: an unexpected charge gets an apology, not thanks', () => {
+  const d = R.draft({ ...salon, reviewer: 'Tom', rating: 2,
+    review: 'Rude receptionist, and they charged me for a deep conditioning I never asked for.' });
+  assert.match(d.replies[0].text, /sorry about the charge/);
+  assert.doesNotMatch(d.replies[0].text, /being straight with us/);
+});
+
+test('salon: a business reviewer is not greeted by its first word', () => {
+  for (const name of ['Bright Smile Dental', 'Maple Street Bakery', 'Smith & Sons', 'Studio 54']) {
+    assert.equal(R.firstName(name), '', name);
+  }
+  assert.equal(R.firstName('Jessica M.'), 'Jessica');
+});
+
+test('salon: a 3-star "fine, but parking is a nightmare" answers the parking, not praise', () => {
+  const d = R.draft({ ...salon, rating: 3, review: 'Haircut was fine but parking is a nightmare.' });
+  const warm = d.replies[0].text;
+  assert.doesNotMatch(warm, /glad you (enjoyed|liked)/i);
+  assert.match(warm, /work on/);
+});
+
+test('every built-in reply sentence passes the reply checker', () => {
+  for (const t of R.TOPICS) {
+    for (const line of [...t.praise, ...t.problem]) assert.deepEqual(R.check(line, {}), [], line);
+  }
+});

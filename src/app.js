@@ -151,7 +151,7 @@
   function readLine(an) {
     const mood = { positive: 'Reads as happy', mixed: 'Reads as mixed', negative: 'Reads as unhappy' }[an.band];
     if (!an.topics.length) return `${mood}. It doesn't mention anything specific, so the replies are general. Add a detail yourself if you can.`;
-    return `${mood}. Talks about: ${an.topics.map((t) => `${t.label.toLowerCase()} (${t.tone === 'praise' ? 'good' : 'a problem'})`).join(', ')}.`;
+    return `${mood}. Talks about: ${an.topics.map((t) => `${t.label.toLowerCase()} (${t.tone === 'praise' ? 'good' : t.tone === 'neutral' ? 'so-so' : 'a problem'})`).join(', ')}.`;
   }
 
   function draftReplies() {

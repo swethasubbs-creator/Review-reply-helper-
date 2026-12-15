@@ -17,7 +17,7 @@
   'use strict';
 
   const POSITIVE = /\b(great|good|love|loved|lovely|amazing|awesome|excellent|fantastic|friendly|helpful|kind|quick|fast|delicious|tasty|fresh|clean|recommend|best|perfect|wonderful|nice|happy|pleasant|easy|polite|professional|cozy|worth|fair|beautiful|attentive|thank|thanks)\b/gi;
-  const NEGATIVE = /\b(bad|terrible|awful|horrible|worst|rude|slow|cold|dirty|disappointed|disappointing|never|overpriced|expensive|pricey|late|wrong|broken|broke|unhelpful|unprofessional|ignored|waited|waiting|noisy|loud|smell|smelled|mess|messy|poor|stale|burnt|missing|refused|cancelled|canceled|lost|damaged|soggy|bland|worse|avoid|meh|mediocre)\b/gi;
+  const NEGATIVE = /\b(bad|terrible|awful|horrible|worst|rude|slow|cold|dirty|disappointed|disappointing|never|overpriced|expensive|pricey|late|wrong|broken|broke|unhelpful|unprofessional|ignored|waited|waiting|noisy|loud|smell|smelled|mess|messy|poor|stale|burnt|missing|refused|cancelled|canceled|lost|damaged|soggy|bland|worse|avoid|meh|mediocre|nightmare|rushed|overcharged|overcharge|impossible|annoying|unfriendly|cramped|crowded|dismissive|ruined|botched|uneven|patchy|brassy|frizzy|uncomfortable|unacceptable|ridiculous)\b/gi;
   const NEGATION = /\b(not|wasn't|isn't|weren't|didn't|don't|no|never|hardly)\s+(\w+\s+)?$/i;
 
   /**
@@ -29,7 +29,7 @@
       id: 'staff', label: 'The team',
       words: /\b(staff|team|server|servers|waiter|waitress|cashier|employee|employees|barista|stylist|technician|tech|receptionist|owner|manager|service|served|serving|friendly|rude|helpful|attentive|polite|welcom\w*)\b/i,
       praise: ["I'll pass your kind words on to the team.", 'The team will be really glad to hear this.', 'Thank you for noticing the team. They care a lot.'],
-      problem: ["That isn't how we want anyone to be treated, and I'll talk it through with the team.", "I'm sorry you didn't get the welcome you should have. I'll follow up with the team."],
+      problem: ["That isn't how we want anyone to be treated, and I'll talk it through with the team.", "I'm sorry you didn't get the welcome you deserved. I'll follow up with the team."],
     },
     {
       id: 'wait', label: 'Waiting and speed',
@@ -39,15 +39,15 @@
     },
     {
       id: 'price', label: 'Price and value',
-      words: /\b(price|prices|priced|pricey|expensive|overpriced|cheap|value|worth|cost|costs|affordable|reasonable|charged|bill)\b/i,
+      words: /\b(price|prices|priced|pricey|expensive|overpriced|cheap|value|worth|cost|costs|affordable|reasonable|charge|charged|charges|overcharged|bill|billed)\b/i,
       praise: ['Glad you felt it was good value.', "Happy it felt worth it. We try hard to keep prices fair."],
-      problem: ["I hear you on the price. We try to keep it fair, and I'd like to understand what felt off.", 'Thank you for being straight with us about the price. It helps.'],
+      problem: ["I'm sorry about the charge. I'd like to go over the bill with you and understand what went wrong.", "I hear you on the price. We try to keep it fair, and I'd like to understand what felt off."],
     },
     {
       id: 'quality', label: 'What they got',
       words: /\b(food|meal|dish|dishes|coffee|tea|drink|drinks|taste|tasted|tasty|delicious|fresh|cold|stale|burnt|bland|portion|portions|quality|product|products|item|items|haircut|cut|colour|color|work|job|repair|fix|fixed|result|results)\b/i,
       praise: ['So glad you enjoyed it.', 'Really glad you liked it.', 'Happy it turned out the way you hoped.'],
-      problem: ["What you got wasn't up to our standard, and I'm sorry.", "That isn't the quality we aim for. Thank you for telling us."],
+      problem: ["What you got wasn't up to our standard.", "That isn't the quality we aim for. Thank you for telling us."],
     },
     {
       id: 'clean', label: 'Cleanliness',
@@ -93,8 +93,14 @@
 
   const clean = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
 
+  // Words that show a reviewer is a business, not a person, so "Hi Bright,"
+  // doesn't go out to Bright Smile Dental.
+  const BUSINESS_WORDS = /\b(cafe|café|coffee|bakery|restaurant|bar|grill|kitchen|pizza|salon|spa|studio|barber|gym|fitness|clinic|dental|dentist|medical|health|pharmacy|plumbing|electric|construction|contracting|roofing|landscaping|cleaning|services?|solutions|consulting|group|company|co|corp|corporation|inc|ltd|llc|llp|limited|shop|store|market|boutique|agency|media|design|realty|properties|motors|auto|hotel|inn|school|academy|church|foundation|association|club|team|official)\b/i;
+
   function firstName(name) {
-    const n = clean(name, 80).trim().replace(/[^\p{L}\p{M}' .-]/gu, '').trim();
+    const raw = clean(name, 80).trim();
+    if (/[\d&@/]/.test(raw) || BUSINESS_WORDS.test(raw) || raw.split(/\s+/).length > 3) return '';
+    const n = raw.replace(/[^\p{L}\p{M}' .-]/gu, '').trim();
     if (!n) return '';
     const first = n.split(/\s+/)[0];
     return /^[\p{L}][\p{L}\p{M}'-]*$/u.test(first) && first.length > 1 ? first : '';
@@ -141,7 +147,8 @@
         if (found.some((f) => f.id === t.id) || !t.words.test(sen)) return;
         const s = score(sen);
         let tone = s > 0 ? 'praise' : s < 0 ? 'problem' : null;
-        if (!tone) tone = b === 'negative' ? 'problem' : 'praise';
+        // "The haircut was fine" in a 3-star review is neither praise nor a problem.
+        if (!tone) tone = b === 'negative' ? 'problem' : b === 'mixed' ? 'neutral' : 'praise';
         found.push({ id: t.id, label: t.label, tone });
       });
     });
@@ -149,6 +156,16 @@
   }
 
   // ------------------------------------------------------------ writing replies
+
+  // In an unhappy review, answer what they got, the wait and the bill before
+  // the booking; in a mixed one, answer the problem before the praise.
+  const PROBLEM_ORDER = ['quality', 'wait', 'price', 'staff', 'clean', 'delivery', 'place', 'booking'];
+  function forReply(topics, b) {
+    const usable = topics.filter((t) => t.tone !== 'neutral');
+    if (b === 'positive') return usable;
+    const rank = (t) => (t.tone === 'problem' ? 0 : 100) + PROBLEM_ORDER.indexOf(t.id);
+    return usable.slice().sort((x, y) => rank(x) - rank(y));
+  }
 
   const pick = (list, i) => list[((i % list.length) + list.length) % list.length];
 
@@ -170,7 +187,7 @@
     const business = clean(ctx.business, 120).trim();
     const signoff = clean(ctx.signoff, 80).trim();
     const sign = [signoff, business].filter(Boolean).join(', ');
-    const picked = topics.slice(0, 2);
+    const picked = forReply(topics, b).slice(0, 2);
     const topicLine = (i) => picked.map((f, j) => {
       const t = TOPICS.find((x) => x.id === f.id);
       return pick(t[f.tone], i + j);
