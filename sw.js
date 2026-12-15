@@ -1,6 +1,6 @@
 /* Offline support: keep a copy of the app so it opens without a connection.
  * Bump VERSION whenever a file below changes. Part of Small Business Kit. MIT License. */
-const VERSION = 'review-reply-helper-v1.0.0';
+const VERSION = 'review-reply-helper-v1.0.1';
 const FILES = [
   './',
   './index.html',
