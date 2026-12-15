@@ -127,3 +127,15 @@ test('every built-in reply sentence passes the reply checker', () => {
     for (const line of [...t.praise, ...t.problem]) assert.deepEqual(R.check(line, {}), [], line);
   }
 });
+
+test('salon: no reply says the same thing twice', () => {
+  const review = 'Booked a balayage for my wedding. Waited 40 minutes past my appointment, the colour came out brassy and I was overcharged $60 more than the quote. Stylist was nice but rushed. Not coming back.';
+  for (const rating of [1, 2, 3, 4, 5, null]) {
+    const d = R.draft({ ...salon, rating, review, reviewer: 'Dana Lee', signoff: 'Ana, owner' });
+    for (const r of d.replies) {
+      const sentences = r.text.split(/(?<=[.!?])\s+/).map((x) => x.toLowerCase().replace(/[^a-z ]/g, '').trim()).filter(Boolean);
+      assert.equal(new Set(sentences).size, sentences.length, r.text);
+      assert.ok((r.text.match(/thank you for telling us/gi) || []).length <= 1, r.text);
+    }
+  }
+});

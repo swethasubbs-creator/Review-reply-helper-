@@ -213,11 +213,24 @@
         if (contact && tone !== 'short') body.push(contact);
         body.push(pick(CLOSERS[b], i));
       }
-      parts.push(body.filter(Boolean).join(' '));
+      parts.push(dropRepeats(body.filter(Boolean).join(' ')));
       if (sign) parts.push(tone === 'short' ? `- ${sign}` : `${sign}`);
       return { tone, label: TONES[tone], text: parts.join('\n\n') };
     });
     return { band: b, topics, replies: variants };
+  }
+
+  /** Drops a sentence that says again what an earlier one already said. */
+  function dropRepeats(text) {
+    const seen = [];
+    const norm = (x) => x.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return text.split(/(?<=[.!?])\s+/).filter((sentence) => {
+      const n = norm(sentence);
+      if (!n) return false;
+      if (seen.some((prev) => prev.includes(n))) return false;
+      seen.push(n);
+      return true;
+    }).join(' ');
   }
 
   // ------------------------------------------------------------ checking a reply
