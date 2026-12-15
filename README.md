@@ -10,6 +10,17 @@ It's free, needs no sign-up, and works offline.
 
 Part of [Small Business Kit](https://github.com/Swethasubbs-creator/small-business-kit), free open source tools for small businesses anywhere.
 
+## Who it's for
+
+Owners and managers of cafes, restaurants, salons, clinics, trades and shops who want to answer every review and get more honest ones, without paying for review software.
+
+## Quick start
+
+1. Open the helper in any modern browser and fill in your **Business name** and **Sign replies as**. Add **Where unhappy customers can reach you** so replies to bad reviews offer a real next step.
+2. **Reply to a review:** paste **The review**, pick the **Stars**, and press **Write replies**. Edit the one you like and copy it into Google, Yelp or wherever the review is.
+3. Optional: with your own AI key set up, **Write one with my AI** drafts a reply that names details from the review.
+4. **Get more reviews:** paste **Your review link, or your Google Place ID**, press **Open the link to test it**, then copy one of the ways to ask, **Download QR code** or **Print the card** for your counter.
+
 ## Why
 
 People read the replies as much as the reviews. A business that answers every review, calmly and specifically, looks cared for. Most small owners know this and still don't do it, because writing a good reply to an angry review at 10 PM is hard, and "Thanks for your feedback!" on every review looks worse than nothing.
@@ -77,6 +88,25 @@ vendor/qrcode.js      QR code generator (qrcode-generator 1.4.4, MIT)
 sw.js                 offline support
 tests/                node:test tests
 ```
+
+## Common questions
+
+**Will it write reviews for me?** No, and it never will. Fake reviews break the rules of every review site and the law in many places. It only writes replies to real reviews and requests that ask every customer the same way.
+
+**Why can't I ask only happy customers?** Asking only happy customers (review gating) is against Google's rules. The helper warns you if a message does that, or if it offers a reward for a review.
+
+**Is my review text stored?** No. Your business details are saved in this browser; the review you paste isn't.
+
+**Do I need AI?** No. The built-in templates write good replies without it. AI is optional and uses your own key or a model on your own computer.
+
+## Roadmap
+
+Ideas, not promises:
+
+- Translations, starting with the reply templates
+- More reply templates for common situations, like wait times and bookings
+- Review links for more sites, with a test link for each
+- A printable table tent size for the QR card
 
 ## Good first issues
 
