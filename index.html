@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Review Reply Helper · Free Replies to Google Reviews and a Review QR Code · Small Business Kit</title>
+  <meta name="description" content="Write specific, human replies to customer reviews in seconds, with or without AI, and make a review request link and QR code that follows Google's rules. Free, no sign-up, works offline.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: data: blob:; style-src 'self' file:; script-src 'self' file:; connect-src https://api.anthropic.com http://localhost:11434 http://127.0.0.1:11434; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://swethasubbs-creator.github.io/review-reply-helper/">
+  <meta name="theme-color" content="#0f6b5f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Review Replies">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Small Business Kit">
+  <meta property="og:title" content="Review Reply Helper · reply to reviews, ask for more, fairly">
+  <meta property="og:description" content="Specific, human replies to customer reviews in seconds, and a review link and QR code for your counter. Free, no sign-up, works offline.">
+  <meta property="og:url" content="https://swethasubbs-creator.github.io/review-reply-helper/">
+  <meta property="og:image" content="https://swethasubbs-creator.github.io/review-reply-helper/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Review Reply Helper",
+    "url": "https://swethasubbs-creator.github.io/review-reply-helper/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any (runs in the browser)",
+    "browserRequirements": "Requires a modern web browser",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free tool for small businesses to reply to Google and other online reviews, with templates or your own AI key, plus a review request link and QR code. No sign-up, works offline.",
+    "isPartOf": { "@type": "WebSite", "name": "Small Business Kit", "url": "https://swethasubbs-creator.github.io/small-business-kit/" },
+    "license": "https://opensource.org/licenses/MIT"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Do I need an AI account?", "acceptedAnswer": { "@type": "Answer", "text": "No. Without AI it builds replies from what the review talks about. With your own Claude API key or a model on your computer, it can write a fresh reply each time." } },
+      { "@type": "Question", "name": "Can I offer a discount for reviews?", "acceptedAnswer": { "@type": "Answer", "text": "No. Google's policies and the US FTC rule on reviews ban offering anything in return for a review. Ask every customer for an honest review instead." } },
+      { "@type": "Question", "name": "How do I find my Google review link?", "acceptedAnswer": { "@type": "Answer", "text": "In your Google Business Profile, choose Ask for reviews and copy the link. Or paste your Place ID and this tool builds the link." } }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="assets/kit.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <a class="kit-skip" href="#app">Skip to the tool</a>
+
+  <header class="kit-header kit-no-print">
+    <a class="kit-brand" href="https://swethasubbs-creator.github.io/small-business-kit/" aria-label="Small Business Kit, all tools">
+      <span class="kit-brand-mark" aria-hidden="true">SB</span>
+      <span>
+        <span class="kit-brand-kit">Small Business Kit</span><br>
+        <span class="kit-brand-tool">Review Reply Helper</span>
+      </span>
+    </a>
+  </header>
+
+  <div class="app-intro kit-no-print">
+    <h1>Reply to every review, and ask for more, fairly</h1>
+    <p>Paste a review and get three short replies that mention what the customer actually said. Then make a review link and a QR code for your counter that asks every customer the same way.</p>
+  </div>
+
+  <main class="kit-main app" id="app">
+    <nav class="app-tabs kit-no-print" role="tablist" aria-label="Tools">
+      <button type="button" role="tab" id="tab-reply" aria-controls="panel-reply" aria-selected="true" data-tab="reply">Reply to a review</button>
+      <button type="button" role="tab" id="tab-ask" aria-controls="panel-ask" aria-selected="false" tabindex="-1" data-tab="ask">Get more reviews</button>
+    </nav>
+
+    <details class="kit-card app-you kit-no-print" id="you">
+      <summary>Your details <span class="kit-hint" id="youSummary"></span></summary>
+      <form id="youForm" class="kit-grid" novalidate>
+        <div class="kit-field"><label for="yBusiness">Business name</label><input id="yBusiness" name="business" class="kit-input" autocomplete="organization"></div>
+        <div class="kit-field"><label for="ySignoff">Sign replies as</label><input id="ySignoff" name="signoff" class="kit-input" placeholder="For example: Ana, owner"></div>
+        <div class="kit-field app-span-2"><label for="yContact">Where unhappy customers can reach you</label><input id="yContact" name="contact" class="kit-input" placeholder="A business email or phone number"><span class="kit-hint">Used in replies to complaints, so the conversation moves somewhere private.</span></div>
+      </form>
+    </details>
+
+    <!-- 1. Reply -->
+    <section id="panel-reply" role="tabpanel" aria-labelledby="tab-reply" class="app-panel kit-no-print">
+      <div class="app-two">
+        <div class="app-col">
+          <div class="kit-field">
+            <label for="rReview">The review</label>
+            <textarea id="rReview" class="kit-textarea" rows="8" placeholder="Paste the review here. It isn't saved."></textarea>
+          </div>
+          <div class="kit-grid">
+            <div class="kit-field"><label for="rName">Their name (optional)</label><input id="rName" class="kit-input" autocomplete="off"></div>
+            <div class="kit-field"><label for="rRating">Stars</label>
+              <select id="rRating" class="kit-select">
+                <option value="">Not shown</option>
+                <option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option>
+              </select>
+            </div>
+          </div>
+          <div class="kit-toolbar">
+            <button type="button" class="kit-btn kit-btn--primary" data-action="draft">Write replies</button>
+            <button type="button" class="kit-btn" data-action="ai-draft" id="aiDraftBtn" hidden>Write one with my AI</button>
+            <button type="button" class="kit-btn kit-btn--ghost" data-action="clear">Clear</button>
+          </div>
+          <p class="kit-hint" id="rRead" aria-live="polite"></p>
+          <details class="app-ai-settings">
+            <summary>Use your own AI (optional, off)</summary>
+            <div id="aiPanel"></div>
+            <div class="kit-field"><label for="aiNotes">Anything the AI should know (optional)</label><input id="aiNotes" class="kit-input" placeholder="For example: we've since fixed the booking page"></div>
+          </details>
+        </div>
+
+        <div class="app-col">
+          <p class="kit-notice">Read and edit before you post. Replies are public, and they speak for you.</p>
+          <ol id="replies" class="app-replies" aria-live="polite"></ol>
+          <p class="kit-hint" id="repliesEmpty">Your replies appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Ask -->
+    <section id="panel-ask" role="tabpanel" aria-labelledby="tab-ask" class="app-panel" hidden>
+      <div class="kit-notice kit-no-print app-rules">
+        <strong>Ask fairly.</strong> Ask every customer the same way, not only the happy ones. Ask for an honest review, never a 5-star one. Never offer anything in return, and never write reviews yourself or have staff or friends write them. Google's policies and the US FTC rule on fake reviews ban all of these. Yelp asks businesses not to request reviews at all.
+      </div>
+
+      <div class="app-two">
+        <div class="app-col kit-no-print">
+          <div class="kit-field">
+            <label for="aLink">Your review link, or your Google Place ID</label>
+            <input id="aLink" class="kit-input" inputmode="url" autocomplete="off" placeholder="https://g.page/r/...">
+            <span class="kit-hint" id="aLinkHint">In your Google Business Profile, choose <strong>Ask for reviews</strong> and copy the link.</span>
+          </div>
+          <div class="kit-toolbar">
+            <a class="kit-btn kit-btn--sm" id="aTest" href="#" target="_blank" rel="noopener noreferrer" hidden>Open the link to test it</a>
+          </div>
+
+          <h2 class="kit-section-title">Ways to ask</h2>
+          <div class="app-asks" id="asks"></div>
+        </div>
+
+        <div class="app-col">
+          <div class="app-card" id="qrCard">
+            <p class="app-card-heading" id="cardHeading">How did we do?</p>
+            <div class="app-qr" id="qr" role="img" aria-label="QR code for your review link"></div>
+            <p class="app-card-line" id="cardLine"></p>
+            <p class="app-card-credit" id="cardCredit">Made with Small Business Kit</p>
+          </div>
+          <div class="kit-toolbar kit-no-print">
+            <button type="button" class="kit-btn kit-btn--primary" data-action="print-card" id="printCard" disabled>Print the card</button>
+            <button type="button" class="kit-btn" data-action="download-qr" id="downloadQr" disabled>Download QR code</button>
+          </div>
+          <label class="kit-check kit-no-print"><input type="checkbox" id="creditToggle"> Show "Made with Small Business Kit" on the card</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="app-about kit-no-print" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle" class="kit-section-title">Good to know</h2>
+      <details><summary>Do I need an AI account?</summary><p>No. Without AI, replies are built from what the review talks about: the team, waiting, price, what they got, cleanliness, booking, delivery or the feel of the place. With your own Claude API key or a model on your computer, it can write a fresh reply each time. The review goes only to the AI you choose, and only when you press the button.</p></details>
+      <details><summary>What does it check in a reply?</summary><p>It warns you about offering something in a public reply, asking someone to change their review, arguing, order numbers and other details, leftover placeholders, and replies too long to be read.</p></details>
+      <details><summary>What is saved?</summary><p>Your business name, sign-off, contact and review link, in this browser only. Reviews you paste and replies you write are not saved.</p></details>
+      <details><summary>Why can't it write reviews for me?</summary><p>Fake reviews mislead customers and are against the law in many places, including under the US FTC's 2024 rule. This tool only helps you reply to real ones and ask real customers.</p></details>
+    </section>
+  </main>
+
+  <footer class="kit-footer kit-no-print">
+    Part of <a href="https://swethasubbs-creator.github.io/small-business-kit/">Small Business Kit</a>, free open source tools for small businesses.
+    Nothing is sent anywhere unless you turn on your own AI.
+    <a href="https://github.com/Swethasubbs-creator/review-reply-helper">Source code</a>
+  </footer>
+
+  <div class="kit-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="src/replies.js"></script>
+  <script src="src/ask.js"></script>
+  <script src="src/store.js"></script>
+  <script src="src/kit-ai.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

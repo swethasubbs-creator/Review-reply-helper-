@@ -1,0 +1,68 @@
+/* Review Reply Helper — page styles. Shared pieces live in kit.css. MIT License. */
+
+.app-intro { max-width: var(--kit-max); margin: 0 auto; padding: var(--kit-space-4) var(--kit-space-5) 0; }
+.app-intro h1 { margin: 0 0 var(--kit-space-1); font-size: var(--kit-text-xl); }
+.app-intro p { margin: 0; color: var(--kit-text-muted); max-width: 64ch; }
+
+.app { display: flex; flex-direction: column; gap: var(--kit-space-4); }
+.app-panel { display: flex; flex-direction: column; gap: var(--kit-space-4); }
+.app-panel[hidden] { display: none; }
+.app-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--kit-space-5); align-items: start; }
+.app-col { display: flex; flex-direction: column; gap: var(--kit-space-3); }
+.app-span-2 { grid-column: 1 / -1; }
+
+/* Tabs */
+.app-tabs { display: flex; gap: var(--kit-space-1); border-bottom: 1px solid var(--kit-border); overflow-x: auto; }
+.app-tabs [role="tab"] {
+  font: inherit; font-weight: 600; color: var(--kit-text-muted); background: none; border: 0;
+  border-bottom: 3px solid transparent; padding: var(--kit-space-3) var(--kit-space-4); cursor: pointer; white-space: nowrap;
+}
+.app-tabs [role="tab"][aria-selected="true"] { color: var(--kit-text); border-bottom-color: var(--kit-accent); }
+.app-tabs [role="tab"]:focus-visible { outline: 3px solid var(--kit-focus); outline-offset: -3px; }
+
+.app-you summary, .app-ai-settings summary { font-weight: 600; cursor: pointer; }
+.app-you[open] summary { margin-bottom: var(--kit-space-3); }
+.app-you summary .kit-hint { font-weight: 400; }
+
+/* Replies */
+.app-replies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--kit-space-3); }
+.app-reply, .app-ask { display: flex; flex-direction: column; gap: var(--kit-space-2); }
+.app-reply-head { display: flex; justify-content: space-between; align-items: center; gap: var(--kit-space-2); }
+.app-reply-text { min-height: 9rem; }
+.app-warn { margin: 0; padding-left: 1.2rem; color: var(--kit-warning); font-size: var(--kit-text-sm); }
+.app-warn:empty { display: none; }
+.app-bad { color: var(--kit-danger); }
+.app-asks { display: flex; flex-direction: column; gap: var(--kit-space-4); }
+.app-rules { border-left: 4px solid var(--kit-warning); }
+
+/* Counter card */
+.app-card {
+  background: #fff; color: #111; border: 1px solid var(--kit-border); border-radius: var(--kit-radius);
+  padding: var(--kit-space-5); text-align: center; max-width: 22rem; margin: 0 auto; width: 100%;
+}
+.app-card-heading { font-size: 1.6rem; font-weight: 700; margin: 0 0 var(--kit-space-3); }
+.app-qr svg { width: 100%; max-width: 16rem; height: auto; display: block; margin: 0 auto; }
+.app-qr .kit-hint { color: #555; }
+.app-card-line { margin: var(--kit-space-3) 0 0; font-size: 1.05rem; }
+.app-card-credit { margin: var(--kit-space-3) 0 0; font-size: 0.75rem; color: #666; }
+.app-card-credit[hidden] { display: none; }
+
+/* Good to know */
+.app-about details { border-bottom: 1px solid var(--kit-border); padding: var(--kit-space-2) 0; }
+.app-about summary { cursor: pointer; font-weight: 600; }
+.app-about p { color: var(--kit-text-muted); max-width: 70ch; }
+
+@media (max-width: 820px) {
+  .app-intro { padding: var(--kit-space-3) var(--kit-space-3) 0; }
+  .app-two { grid-template-columns: 1fr; }
+  .kit-btn, .kit-input, .kit-select, .app-tabs [role="tab"] { min-height: 44px; }
+  .kit-input, .kit-select, .kit-textarea { font-size: 16px; } /* stops phones zooming in on focus */
+  .kit-check { min-height: 44px; }
+}
+
+@media print {
+  .kit-main { padding: 0; }
+  .app-two { display: block; }
+  .app-card { border: 2px solid #000; max-width: 12cm; margin: 2cm auto 0; }
+  .app-qr svg { max-width: 8cm; }
+}
